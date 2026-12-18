@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EE Toolkit</title>
+<meta name="description" content="Electrical engineering calculators: Ohm's law, voltage divider, LED resistor, 3-phase power.">
+<style>
+:root{--bg:#eef3ee;--ink:#10231a;--muted:#4f6358;--line:#b9c9bd;--card:#fbfdfb;--acc:#0b6b4a;--acc2:#e9f3ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;line-height:1.5}
+header{padding:28px 18px 8px;max-width:760px;margin:auto}
+h1{font-size:2rem;margin:0;letter-spacing:-.5px}
+header p{margin:4px 0 0;color:var(--muted)}
+nav{max-width:760px;margin:14px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+nav button{font:inherit;padding:8px 14px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:760px;margin:14px auto 40px;padding:0 18px}
+section{display:none;background:var(--card);border:1.5px solid var(--ink);border-radius:4px;padding:20px}
+section.on{display:block}
+h2{margin:0 0 4px;font-size:1.3rem}
+.formula{font-family:Consolas,monospace;color:var(--acc);margin:0 0 14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:.9rem;color:var(--muted)}
+input,select{width:100%;margin-top:4px;padding:10px;font:inherit;border:1.5px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.out{margin-top:16px;padding:14px;background:var(--acc2);border-left:5px solid var(--acc);min-height:56px;font-family:Consolas,monospace;white-space:pre-line}
+.hint{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>EE Toolkit</h1>
+<p>Quick calculators for electrical engineering students.</p>
+</header>
+<nav role="tablist" id="tabs">
+<button role="tab" aria-selected="true" data-t="ohm">Ohm's law</button>
+<button role="tab" aria-selected="false" data-t="div">Voltage divider</button>
+<button role="tab" aria-selected="false" data-t="led">LED resistor</button>
+<button role="tab" aria-selected="false" data-t="p3">3-phase power</button>
+</nav>
+<main>
+
+<section id="ohm" class="on">
+<h2>Ohm's law</h2>
+<p class="formula">V = I × R &nbsp; P = V × I</p>
+<div class="row">
+<label>Voltage (V)<input id="o-v" type="number" step="any" inputmode="decimal"></label>
+<label>Current (A)<input id="o-i" type="number" step="any" inputmode="decimal"></label>
+<label>Resistance (Ω)<input id="o-r" type="number" step="any" inputmode="decimal"></label>
+</div>
+<p class="hint">Fill any two fields. The third value and power are calculated.</p>
+<div class="out" id="o-out">Enter two values.</div>
+</section>
+
+<section id="div">
+<h2>Voltage divider</h2>
+<p class="formula">Vout = Vin × R2 / (R1 + R2)</p>
+<div class="row">
+<label>Vin (V)<input id="d-v" type="number" step="any" inputmode="decimal"></label>
+<label>R1 (Ω)<input id="d-r1" type="number" step="any" inputmode="decimal"></label>
+<label>R2 (Ω)<input id="d-r2" type="number" step="any" inputmode="decimal"></label>
+</div>
+<div class="out" id="d-out">Enter Vin, R1 and R2.</div>
+</section>
+
+<section id="led">
+<h2>LED resistor</h2>
+<p class="formula">R = (Vs − Vf) / I</p>
+<div class="row">
+<label>Supply voltage (V)<input id="l-vs" type="number" step="any" inputmode="decimal" value="5"></label>
+<label>LED forward voltage (V)<input id="l-vf" type="number" step="any" inputmode="decimal" value="2"></label>
+<label>LED current (mA)<input id="l-i" type="number" step="any" inputmode="decimal" value="20"></label>
+</div>
+<div class="out" id="l-out"></div>
+</section>
+
+<section id="p3">
+<h2>3-phase power</h2>
+<p class="formula">P = √3 × VL × IL × cos φ</p>
+<div class="row">
+<label>Line voltage VL (V)<input id="p-v" type="number" step="any" inputmode="decimal" value="415"></label>
+<label>Line current IL (A)<input id="p-i" type="number" step="any" inputmode="decimal"></label>
+<label>Power factor (cos φ)<input id="p-pf" type="number" step="any" inputmode="decimal" value="0.8" min="0" max="1"></label>
+</div>
+<div class="out" id="p-out">Enter line current.</div>
+</section>
+
+</main>
+<footer>Built by Nikhil Singh · Electrical Engineering, BIET Lucknow</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=$(id).value;return v===''?null:parseFloat(v)};
+const f=(x,d=4)=>Number.isFinite(x)?+x.toFixed(d):'invalid';
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+});
+
+function ohm(){
+  let v=num('o-v'),i=num('o-i'),r=num('o-r'),out=$('o-out');
+  const filled=[v,i,r].filter(x=>x!==null).length;
+  if(filled<2){out.textContent='Enter two values.';return}
+  if(filled===3){out.textContent='Clear one field to calculate it.';return}
+  if(v===null){v=i*r}else if(i===null){if(r===0){out.textContent='Resistance cannot be 0.';return}i=v/r}else{if(i===0){out.textContent='Current cannot be 0.';return}r=v/i}
+  out.textContent=`V = ${f(v)} V\nI = ${f(i)} A\nR = ${f(r)} Ω\nP = ${f(v*i)} W`;
+}
+function div(){
+  const v=num('d-v'),r1=num('d-r1'),r2=num('d-r2'),out=$('d-out');
+  if([v,r1,r2].includes(null)){out.textContent='Enter Vin, R1 and R2.';return}
+  if(r1+r2===0){out.textContent='R1 + R2 cannot be 0.';return}
+  const vo=v*r2/(r1+r2),i=v/(r1+r2);
+  out.textContent=`Vout = ${f(vo)} V\nCurrent = ${f(i*1000)} mA\nPower in R1 = ${f(i*i*r1*1000)} mW\nPower in R2 = ${f(i*i*r2*1000)} mW`;
+}
+function led(){
+  const vs=num('l-vs'),vf=num('l-vf'),i=num('l-i'),out=$('l-out');
+  if([vs,vf,i].includes(null)||i<=0){out.textContent='Enter all values. Current must be above 0.';return}
+  if(vs<=vf){out.textContent='Supply voltage must be higher than LED forward voltage.';return}
+  const r=(vs-vf)/(i/1000);
+  const std=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
+  let best=null;
+  for(let d=-1;d<=5&&!best;d++){for(const s of std){const val=s*Math.pow(10,d);if(val>=r){best=val;break}}}
+  const used=best||r;
+  out.textContent=`Exact R = ${f(r,1)} Ω\nNext standard value (E24) = ${f(used,0)} Ω\nResistor power = ${f((vs-vf)*(i/1000)*1000,1)} mW (use ½ W or 1/4 W)`;
+}
+function p3(){
+  const v=num('p-v'),i=num('p-i'),pf=num('p-pf'),out=$('p-out');
+  if([v,i,pf].includes(null)){out.textContent='Enter line voltage, current and power factor.';return}
+  if(pf<0||pf>1){out.textContent='Power factor must be between 0 and 1.';return}
+  const s=Math.sqrt(3)*v*i,p=s*pf,q=s*Math.sqrt(1-pf*pf);
+  out.textContent=`Real power P = ${f(p/1000)} kW\nApparent power S = ${f(s/1000)} kVA\nReactive power Q = ${f(q/1000)} kVAr`;
+}
+[['o-v','o-i','o-r'],['d-v','d-r1','d-r2'],['l-vs','l-vf','l-i'],['p-v','p-i','p-pf']].forEach((ids,k)=>ids.forEach(id=>$(id).addEventListener('input',[ohm,div,led,p3][k])));
+led();
+</script>
+</body>
+</html>
